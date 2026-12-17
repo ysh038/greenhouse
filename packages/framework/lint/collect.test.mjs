@@ -109,6 +109,26 @@ describe('collectModuleLint', () => {
         await expect(collectModuleLint(clashing)).rejects.toThrow(/이미 다른 모듈이 등록/)
     })
 
+    it('부품 구역에서는 allowedInKit 항목만 빠지고, 표시는 규칙 설정에 남지 않는다', async () => {
+        const dir = makeModules({
+            ui: `export default { restrictedSyntax: [
+                { selector: 'A', message: 'Button을 쓰세요.', allowedInKit: true },
+                { selector: 'B', message: 'Dialog를 쓰세요.' },
+            ] }`,
+        })
+        const merged = await collectModuleLint(dir)
+
+        expect(toRules(merged)['no-restricted-syntax']).toEqual([
+            'error',
+            { selector: 'A', message: 'Button을 쓰세요.' },
+            { selector: 'B', message: 'Dialog를 쓰세요.' },
+        ])
+        expect(toRules(merged, { zone: 'kit' })['no-restricted-syntax']).toEqual([
+            'error',
+            { selector: 'B', message: 'Dialog를 쓰세요.' },
+        ])
+    })
+
     it('알 수 없는 키는 거부한다', async () => {
         const dir = makeModules({
             data: `export default { restrictedImport: [] }`,

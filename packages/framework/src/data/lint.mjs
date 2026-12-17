@@ -17,7 +17,7 @@ const QUERY_MESSAGE = [
     `· 변경: defineMutation으로 정의하고 useMutate(mutation)로 실행 (${FROM})`,
     `· 로딩과 에러 화면: DataBoundary의 pending, renderError. 조건이 바뀌면 에러를 풀려면 resetKeys (${FROM})`,
     `· 앱 최상단: DataProvider (${FROM})`,
-    '필요한 기능이 없으면 packages/framework/src/data에 추가하세요.',
+    '필요한 기능이 프레임워크에 없으면 우회하지 말고 사람에게 알리세요.',
 ].join('\n')
 
 export default {

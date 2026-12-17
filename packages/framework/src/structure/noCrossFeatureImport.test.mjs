@@ -33,6 +33,17 @@ tester.run('no-cross-feature-import', noCrossFeatureImport, {
             filename: '/repo/apps/shop/src/shared/format.ts',
             code: `import { round } from './math'`,
         },
+        { name: '기능에서 부품', filename: inCart, code: `import { Chip } from '../ui/Chip'` },
+        {
+            name: 'shared에서 부품',
+            filename: '/repo/apps/shop/src/shared/PriceChip.tsx',
+            code: `import { Chip } from '../ui/Chip'`,
+        },
+        {
+            name: '부품 안에서는 서로 가져온다',
+            filename: '/repo/apps/shop/src/ui/Tabs.tsx',
+            code: `import { Chip } from './Chip'`,
+        },
         { name: 'src 밖의 파일', filename: '/repo/scripts/build.ts', code: `import { run } from '../tools/run'` },
     ],
     invalid: [
@@ -69,6 +80,21 @@ tester.run('no-cross-feature-import', noCrossFeatureImport, {
             filename: '/repo/apps/shop/src/shared/format.ts',
             code: `import { orderPrice } from '../orders/orderPrice'`,
             errors: [{ messageId: 'sharedToFeature', data: { to: 'orders' } }],
+        },
+        {
+            name: '부품에서 기능으로',
+            filename: '/repo/apps/shop/src/ui/Chip.tsx',
+            code: `import { orderPrice } from '../orders/orderPrice'`,
+            errors: [{ messageId: 'kitToApp', data: { to: 'orders' } }],
+        },
+        {
+            name: '부품에서 shared와 src에 바로 놓인 파일로',
+            filename: '/repo/apps/shop/src/ui/Chip.tsx',
+            code: `import { formatPrice } from '../shared/format'; import { homeRoute } from '../routes'`,
+            errors: [
+                { messageId: 'kitToApp', data: { to: 'shared' } },
+                { messageId: 'kitToApp', data: { to: 'src에 바로 놓인 파일' } },
+            ],
         },
     ],
 })

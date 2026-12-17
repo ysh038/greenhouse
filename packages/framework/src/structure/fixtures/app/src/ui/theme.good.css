@@ -1,0 +1,10 @@
+:root {
+    --app-color-brand: #2456d6;
+    --app-tab-height: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --app-color-brand: #8fb0ff;
+    }
+}

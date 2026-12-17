@@ -1,0 +1,19 @@
+/*
+ * 이 프로젝트의 색과 크기를 정하는 파일입니다. 색(#2456d6 같은 값)을 직접 쓸 수 있는 곳은 이 파일 하나입니다.
+ *
+ * 프레임워크의 토큰을 바꾸려면 같은 이름으로 다시 정의합니다. 이름은 GUIDE.md의 "색과 크기 바꾸기"에 있습니다.
+ * 이 프로젝트만의 값은 --app-으로 시작하는 이름으로 정의하고, 부품의 CSS에서 var(--app-...)로 씁니다.
+ * 색은 밝은 모드와 다크 모드를 같이 정의합니다. 여기에서 :root에만 정의하면 다크 모드에서도 그 값이 쓰입니다.
+ *
+ *     :root {
+ *         --gh-color-primary: #2456d6;
+ *         --app-color-brand-soft: #e6edff;
+ *     }
+ *
+ *     @media (prefers-color-scheme: dark) {
+ *         :root {
+ *             --gh-color-primary: #8fb0ff;
+ *             --app-color-brand-soft: #1c2a4d;
+ *         }
+ *     }
+ */

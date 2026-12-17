@@ -9,7 +9,7 @@ const EFFECT_MESSAGE = [
     '· 다른 값에서 계산되는 값: 상태로 두지 말고 렌더 중에 계산',
     '· prop이 바뀌면 상태 초기화: 컴포넌트에 key를 줘서 새로 만들기',
     '· 사용자 동작에 따른 처리: 이벤트 핸들러 안에서 실행',
-    '맞는 것이 없으면 packages/framework/src/effect에 훅을 추가하세요.',
+    '맞는 것이 프레임워크에 없으면 우회하지 말고 사람에게 알리세요.',
 ].join('\n')
 
 const TIMER_MESSAGE = [

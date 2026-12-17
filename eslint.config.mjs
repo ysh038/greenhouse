@@ -8,5 +8,10 @@ export default await createEslintConfig({
         'packages/framework/src/*/fixtures/**/*.{ts,tsx}',
         'lint/fixtures/product/**/*.{ts,tsx}',
     ],
+    // 부품 구역: 앱의 src/ui와, 부품 구역 규칙이 걸리는지 보는 예제
+    kitFiles: [
+        'apps/*/src/ui/**/*.{ts,tsx}',
+        'packages/framework/src/*/fixtures/app/src/ui/**/*.{ts,tsx}',
+    ],
     ignores: ['tools/**', 'packages/framework/template/**'],
 })

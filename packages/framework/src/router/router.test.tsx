@@ -8,6 +8,7 @@ import {
     ExternalLink,
     Link,
     RouteView,
+    useLinkProps,
     useNavigate,
     useRouteParams,
     useSearchParam,
@@ -163,6 +164,49 @@ describe('Link', () => {
 
         expect(navLink('홈').getAttribute('aria-current')).toBe('page')
         expect(navLink('식물').getAttribute('aria-current')).toBeNull()
+    })
+})
+
+describe('useLinkProps', () => {
+    function CardLink({ to, children }: { to: string; children: string }) {
+        const linkProps = useLinkProps(to)
+        return <a {...linkProps}>{children}</a>
+    }
+
+    function CardApp() {
+        return (
+            <AppRouter>
+                <CardLink to={homeRoute.href()}>홈 카드</CardLink>
+                <CardLink to={plantListRoute.href()}>식물 카드</CardLink>
+                <RouteView
+                    routes={[
+                        { route: homeRoute, screen: <h2>홈 화면</h2> },
+                        { route: plantListRoute, screen: <h2>식물 목록</h2> },
+                        { route: plantDetailRoute, screen: <h2>식물 상세</h2> },
+                    ]}
+                    notFound={<h2>화면을 찾을 수 없습니다</h2>}
+                />
+            </AppRouter>
+        )
+    }
+
+    it('펼친 <a>를 누르면 페이지를 새로 불러오지 않고 화면만 바꾼다', () => {
+        render(<CardApp />)
+        const card = navLink('식물 카드')
+        expect(card.getAttribute('href')).toBe('/plants')
+
+        const wasNotPrevented = fireEvent.click(card)
+
+        expect(wasNotPrevented).toBe(false)
+        expect(heading()).toBe('식물 목록')
+    })
+
+    it('지금 화면을 가리키면 aria-current가 붙고, 하위 주소에서도 붙는다', () => {
+        window.history.replaceState(null, '', '/plants/3')
+        render(<CardApp />)
+
+        expect(navLink('식물 카드').getAttribute('aria-current')).toBe('page')
+        expect(navLink('홈 카드').getAttribute('aria-current')).toBeNull()
     })
 })
 

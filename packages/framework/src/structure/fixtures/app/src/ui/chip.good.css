@@ -1,0 +1,5 @@
+.chip {
+    padding: 0 var(--gh-space-md);
+    border-radius: 999px;
+    background: var(--app-color-brand);
+}

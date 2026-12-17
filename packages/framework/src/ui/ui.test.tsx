@@ -9,9 +9,13 @@ import {
     ConfirmDialog,
     Dialog,
     ErrorNotice,
+    FilePicker,
     Page,
+    Popover,
+    RadioGroup,
     Select,
     Stack,
+    Switch,
     Text,
     TextField,
 } from './index'
@@ -577,5 +581,267 @@ describe('Page', () => {
             </Page>,
         )
         expect(screen.queryByRole('banner')).toBeNull()
+    })
+})
+
+describe('TextField의 날짜와 숫자', () => {
+    it('날짜는 "2026-03-01" 모양의 문자열로 주고받는다', () => {
+        const onChange = vi.fn<(value: string) => void>()
+        render(<TextField label="시작일" type="date" value="2026-03-01" onChange={onChange} />)
+        const input = screen.getByLabelText('시작일')
+
+        expect(input).toHaveProperty('type', 'date')
+        expect(input).toHaveProperty('value', '2026-03-01')
+
+        fireEvent.change(input, { target: { value: '2026-03-15' } })
+
+        expect(onChange).toHaveBeenCalledWith('2026-03-15')
+    })
+
+    it('숫자도 문자열로 넘기고, 범위는 min과 max로 준다', () => {
+        const onChange = vi.fn<(value: string) => void>()
+        render(
+            <TextField label="수량" type="number" min={1} max={99} value="3" onChange={onChange} />,
+        )
+        const input = screen.getByRole('spinbutton', { name: '수량' })
+
+        fireEvent.change(input, { target: { value: '12' } })
+
+        expect(onChange).toHaveBeenCalledWith('12')
+        expect(input).toHaveProperty('min', '1')
+        expect(input).toHaveProperty('max', '99')
+    })
+})
+
+describe('RadioGroup', () => {
+    const PLANS = [
+        { value: 'free', label: '무료' },
+        { value: 'team', label: '팀' },
+        { value: 'legacy', label: '예전 요금제', disabled: true },
+    ] as const
+    type Plan = (typeof PLANS)[number]['value']
+
+    function PlanPicker({ disabled = false }: { disabled?: boolean }) {
+        const [plan, setPlan] = useState<Plan>('free')
+        return (
+            <>
+                <RadioGroup
+                    label="요금제"
+                    value={plan}
+                    options={PLANS}
+                    onChange={setPlan}
+                    disabled={disabled}
+                />
+                <p>고른 값 {plan}</p>
+            </>
+        )
+    }
+
+    it('묶음과 항목을 이름으로 찾을 수 있고, 고르면 그 값을 넘긴다', () => {
+        render(<PlanPicker />)
+        const group = screen.getByRole('radiogroup', { name: '요금제' })
+
+        expect(within(group).getByRole('radio', { name: '무료' })).toHaveProperty('checked', true)
+
+        fireEvent.click(within(group).getByRole('radio', { name: '팀' }))
+
+        expect(screen.getByText('고른 값 team')).toBeDefined()
+        expect(within(group).getByRole('radio', { name: '무료' })).toHaveProperty('checked', false)
+    })
+
+    it('한 묶음의 항목은 같은 name을 쓰고, 다른 묶음과는 다르다', () => {
+        render(
+            <>
+                <PlanPicker />
+                <PlanPicker />
+            </>,
+        )
+        const [first, second] = screen.getAllByRole('radiogroup')
+        const namesOf = (group: HTMLElement | undefined) =>
+            new Set(
+                within(group ?? document.body)
+                    .getAllByRole('radio')
+                    .map((radio) => radio.getAttribute('name')),
+            )
+
+        expect(namesOf(first).size).toBe(1)
+        expect([...namesOf(first)][0]).not.toBe([...namesOf(second)][0])
+    })
+
+    it('막은 항목과 막은 묶음은 고를 수 없다', () => {
+        const { unmount } = render(<PlanPicker />)
+        expect(screen.getByRole('radio', { name: '예전 요금제' })).toHaveProperty('disabled', true)
+        expect(screen.getByRole('radio', { name: '팀' })).toHaveProperty('disabled', false)
+        unmount()
+
+        render(<PlanPicker disabled />)
+        expect(screen.getByRole('radio', { name: '팀' })).toHaveProperty('disabled', true)
+    })
+})
+
+describe('Switch', () => {
+    it('스위치 역할로 읽히고, 누르면 바뀐 참/거짓 값을 넘긴다', () => {
+        const onChange = vi.fn<(checked: boolean) => void>()
+        render(<Switch label="알림 받기" checked={false} onChange={onChange} />)
+        const control = screen.getByRole('switch', { name: '알림 받기' })
+
+        expect(control).toHaveProperty('checked', false)
+
+        fireEvent.click(control)
+
+        expect(onChange).toHaveBeenCalledWith(true)
+    })
+
+    it('disabled면 눌러도 반응하지 않는다', () => {
+        render(<Switch label="알림 받기" checked onChange={vi.fn<(checked: boolean) => void>()} disabled />)
+
+        expect(screen.getByRole('switch', { name: '알림 받기' })).toHaveProperty('disabled', true)
+    })
+})
+
+describe('FilePicker', () => {
+    const csv = new File(['이름\n김하늘'], 'members.csv', { type: 'text/csv' })
+
+    it('고른 파일을 배열로 넘기고, 같은 파일을 다시 골라도 넘긴다', () => {
+        const onSelect = vi.fn<(files: File[]) => void>()
+        render(<FilePicker label="파일 선택" accept=".csv" onSelect={onSelect} />)
+        const input = screen.getByLabelText('파일 선택', { selector: 'input' })
+
+        fireEvent.change(input, { target: { files: [csv] } })
+        fireEvent.change(input, { target: { files: [csv] } })
+
+        expect(onSelect).toHaveBeenCalledTimes(2)
+        expect(onSelect.mock.calls[0]?.[0].map((file) => file.name)).toEqual(['members.csv'])
+        expect(input).toHaveProperty('accept', '.csv')
+    })
+
+    it('버튼을 누르면 파일 고르는 창을 열고, 고르지 않으면 부르지 않는다', () => {
+        const onSelect = vi.fn<(files: File[]) => void>()
+        render(<FilePicker label="파일 선택" onSelect={onSelect} />)
+        const input = screen.getByLabelText('파일 선택', { selector: 'input' })
+        const onInputClick = vi.fn<() => void>()
+        input.addEventListener('click', onInputClick)
+
+        fireEvent.click(screen.getByRole('button', { name: '파일 선택' }))
+        fireEvent.change(input, { target: { files: [] } })
+
+        expect(onInputClick).toHaveBeenCalledTimes(1)
+        expect(onSelect).not.toHaveBeenCalled()
+    })
+
+    it('disabled면 버튼과 입력이 모두 막힌다', () => {
+        render(<FilePicker label="파일 선택" onSelect={vi.fn<(files: File[]) => void>()} disabled />)
+
+        expect(screen.getByRole('button', { name: '파일 선택' })).toHaveProperty('disabled', true)
+        expect(screen.getByLabelText('파일 선택', { selector: 'input' })).toHaveProperty('disabled', true)
+    })
+})
+
+describe('Popover', () => {
+    function FilterPopover() {
+        const [picked, setPicked] = useState('없음')
+        return (
+            <>
+                <Popover trigger="필터" label="필터 고르기">
+                    {(close) => (
+                        <>
+                            <Button
+                                onClick={() => {
+                                    setPicked('재고 있음')
+                                    close()
+                                }}
+                            >
+                                재고 있음
+                            </Button>
+                            <Button>품절</Button>
+                        </>
+                    )}
+                </Popover>
+                <Button>바깥 버튼</Button>
+                <p>고른 것 {picked}</p>
+            </>
+        )
+    }
+
+    const trigger = () => screen.getByRole('button', { name: '필터' })
+    const panel = () => screen.queryByRole('dialog', { name: '필터 고르기' })
+
+    it('버튼을 누르면 열리고 포커스가 패널 안의 첫 버튼으로 간다', () => {
+        render(<FilterPopover />)
+        expect(panel()).toBeNull()
+        expect(trigger().getAttribute('aria-expanded')).toBe('false')
+
+        fireEvent.click(trigger())
+
+        expect(panel()).not.toBeNull()
+        expect(trigger().getAttribute('aria-expanded')).toBe('true')
+        expect(trigger().getAttribute('aria-controls')).toBe(panel()?.id)
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: '재고 있음' }))
+    })
+
+    it('Escape를 누르면 닫히고 포커스가 여는 버튼으로 돌아온다', () => {
+        render(<FilterPopover />)
+        fireEvent.click(trigger())
+
+        fireEvent.keyDown(screen.getByRole('button', { name: '재고 있음' }), { key: 'Escape' })
+
+        expect(panel()).toBeNull()
+        expect(document.activeElement).toBe(trigger())
+    })
+
+    it('여는 버튼을 다시 누르거나 바깥을 누르면 닫힌다', () => {
+        render(<FilterPopover />)
+
+        fireEvent.click(trigger())
+        fireEvent.click(trigger())
+        expect(panel()).toBeNull()
+
+        fireEvent.click(trigger())
+        fireEvent.pointerDown(screen.getByText(/고른 것/))
+        expect(panel()).toBeNull()
+    })
+
+    it('패널 안을 누르는 것으로는 닫히지 않는다', () => {
+        render(<FilterPopover />)
+        fireEvent.click(trigger())
+
+        fireEvent.pointerDown(screen.getByRole('button', { name: '품절' }))
+        fireEvent.click(screen.getByRole('button', { name: '품절' }))
+
+        expect(panel()).not.toBeNull()
+    })
+
+    it('포커스가 패널 밖의 요소로 옮겨 가면 닫힌다', () => {
+        render(<FilterPopover />)
+        fireEvent.click(trigger())
+
+        fireEvent.blur(screen.getByRole('button', { name: '품절' }), {
+            relatedTarget: screen.getByRole('button', { name: '바깥 버튼' }),
+        })
+
+        expect(panel()).toBeNull()
+    })
+
+    it('children이 받은 close를 부르면 닫히고 포커스가 돌아온다', () => {
+        render(<FilterPopover />)
+        fireEvent.click(trigger())
+
+        fireEvent.click(screen.getByRole('button', { name: '재고 있음' }))
+
+        expect(panel()).toBeNull()
+        expect(screen.getByText('고른 것 재고 있음')).toBeDefined()
+        expect(document.activeElement).toBe(trigger())
+    })
+
+    it('아이콘뿐인 여는 버튼은 label을 이름으로 쓴다', () => {
+        render(
+            <Popover trigger="⋯" label="더 보기" isTriggerIconOnly>
+                <Button>삭제</Button>
+            </Popover>,
+        )
+
+        fireEvent.click(screen.getByRole('button', { name: '더 보기' }))
+
+        expect(screen.getByRole('dialog', { name: '더 보기' })).toBeDefined()
     })
 })

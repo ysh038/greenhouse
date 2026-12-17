@@ -51,6 +51,16 @@ export type Interception = {
     stop: () => Promise<void>
 }
 
+/** 시나리오에서 파일 입력에 넣을 파일. */
+export type AttachedFile = {
+    /** 파일 이름. 예: 'members.csv' */
+    name: string
+    /** 파일의 내용. 안 주면 빈 파일입니다. */
+    text?: string
+    /** 파일의 종류. 안 주면 'text/plain'입니다. */
+    mimeType?: string
+}
+
 /** 시나리오가 화면에 할 수 있는 일. 모든 동작은 대상이 나타날 때까지 기다립니다. */
 export type ScenarioPage = {
     /** 지금 화면을 증거로 남깁니다. 이름은 보고서에 그대로 나옵니다. */
@@ -60,6 +70,11 @@ export type ScenarioPage = {
     fill: (target: Target, value: string) => Promise<void>
     /** Select에서 그 이름의 항목을 고릅니다. 이름은 화면에 보이는 글자입니다. */
     select: (target: Target, optionLabel: string) => Promise<void>
+    /**
+     * 파일 입력에 파일을 넣습니다. 실제 파일 없이 이름과 내용만 줍니다.
+     * FilePicker는 { label: '<FilePicker의 label>' }로 가리킵니다.
+     */
+    attach: (target: Target, files: readonly AttachedFile[]) => Promise<void>
     /** 키를 누릅니다. 예: 'Escape', 'Enter', 'Tab' */
     press: (key: string) => Promise<void>
     hover: (target: Target) => Promise<void>

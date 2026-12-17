@@ -15,6 +15,7 @@ const ANCHOR_MESSAGE = [
     '<a href="/plants">로 앱 안을 옮기면 페이지를 통째로 다시 불러와, 입력하던 값과 받아 둔 데이터가 사라집니다.',
     '· 앱 안의 화면으로: Link(to). 주소는 defineRoute로 만든 route.href()를 넘깁니다.',
     '· 앱 밖으로: ExternalLink(href). 새 탭에서 엽니다.',
+    '· 탭이나 연결 카드처럼 Link의 모양으로 안 되는 링크: src/ui(프로젝트의 부품 구역)에 부품을 만들고, 그 안에서 <a {...useLinkProps(to)}>를 씁니다.',
 ].join('\n')
 
 export default {
@@ -23,6 +24,10 @@ export default {
         { name: 'react-router-dom', message: ROUTER_MESSAGE },
     ],
     restrictedSyntax: [
-        { selector: "JSXOpeningElement[name.name='a']", message: ANCHOR_MESSAGE },
+        {
+            selector: "JSXOpeningElement[name.name='a']",
+            message: ANCHOR_MESSAGE,
+            allowedInKit: true,
+        },
     ],
 }

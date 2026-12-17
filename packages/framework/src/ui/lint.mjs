@@ -1,21 +1,27 @@
 const FROM = '@agent-greenhouse/framework/ui'
 
+const KIT_MESSAGE =
+    '위의 것으로 이 프로젝트의 디자인을 맞출 수 없으면 src/ui(프로젝트의 부품 구역)에 부품을 만들어 쓰세요. 그 폴더에서는 이 요소를 직접 쓸 수 있습니다.'
+
 const BUTTON_MESSAGE = [
     `제품 코드에서는 <button>을 직접 쓸 수 없습니다. Button을 쓰세요 (${FROM}).`,
     '· type의 기본값이 "button"입니다. 폼을 제출하는 버튼에만 type="submit"을 주세요.',
     '· 모양은 variant("primary" | "secondary" | "ghost")와 size("sm" | "md")로 고릅니다.',
     '· 삭제처럼 되돌릴 수 없는 동작은 tone="danger"를 줍니다.',
     '· 선택·펼침 상태는 aria-pressed, aria-expanded를 주면 모양도 같이 바뀝니다.',
+    '· 파일 고르기: FilePicker(label, onSelect). 누르면 뜨는 작은 패널: Popover(trigger, label)',
+    KIT_MESSAGE,
 ].join('\n')
 
 const INPUT_MESSAGE = [
     `제품 코드에서는 <input>을 직접 쓸 수 없습니다 (${FROM}).`,
     '· 글자 입력: TextField(label, value, onChange). 입력 오류는 errorMessage에, 옆에 붙일 제출 버튼은 trailing에 넘깁니다.',
-    '· 체크박스: Checkbox(label, checked, onChange)',
-    '· 여럿 가운데 하나 고르기: Select(label, value, options, onChange)',
+    '· 날짜, 시간, 숫자: TextField에 type="date" | "time" | "datetime-local" | "month" | "number". 값은 문자열로 주고받습니다.',
+    '· 체크박스: Checkbox(label, checked, onChange). 누르는 즉시 켜고 끄는 설정: Switch(label, checked, onChange)',
+    '· 여럿 가운데 하나 고르기: 모두 보이게는 RadioGroup(label, value, options, onChange), 드롭다운은 Select(같은 인자)',
+    '· 파일 고르기: FilePicker(label, onSelect). 고른 파일을 배열로 받습니다.',
     '· 모두 label이 필수라 <label>로 따로 감싸지 않고, onChange는 이벤트가 아니라 바뀐 값을 받습니다: onChange={setName}',
-    '라디오나 파일처럼 맞는 것이 없으면 packages/framework/src/ui에 컴포넌트를 추가하세요.',
-    '추가할 때는 테스트를 같이 쓰고 index.ts에서 내보냅니다. 방법은 packages/framework/README.md에 있습니다.',
+    KIT_MESSAGE,
 ].join('\n')
 
 const SELECT_MESSAGE = [
@@ -23,6 +29,7 @@ const SELECT_MESSAGE = [
     '· Select(label, value, options, onChange). options는 [{ value, label }]이고, onChange는 이벤트가 아니라 고른 value를 받습니다.',
     '· "선택 안 함"이 필요하면 value가 \'\'인 항목을 options에 넣습니다.',
     '· 입력 오류는 errorMessage에 넘깁니다.',
+    KIT_MESSAGE,
 ].join('\n')
 
 const STATIC_STYLE_MESSAGE = [
@@ -39,6 +46,7 @@ const CLICK_MESSAGE = [
     '누를 수 없는 요소에 onClick을 달 수 없습니다. 키보드로 누를 수 없고 스크린 리더가 버튼으로 읽지 않습니다.',
     `· 누르는 것: Button. 줄 전체를 누르게 하려면 줄 안에 Button variant="ghost"를 넣기 (${FROM})`,
     '· 바깥을 눌러 닫기: useClickOutside(ref, 핸들러) (@agent-greenhouse/framework/effect)',
+    '· 카드나 줄 전체가 눌리는 모양: src/ui(프로젝트의 부품 구역)에 <button>이나 <a>로 부품을 만들기',
 ].join('\n')
 
 const DIALOG_MESSAGE = [
@@ -47,6 +55,7 @@ const DIALOG_MESSAGE = [
     '· 화면 위에 뜨는 창(상세 보기, 입력 폼): Dialog(title, onClose). 열려 있을 때만 그립니다: {isOpen && <Dialog ...>}',
     '· 되돌릴 수 없는 동작을 하기 전에 묻기: ConfirmDialog(message, confirmLabel, onConfirm, onCancel). 삭제면 tone="danger"',
     '· 요청하는 동안 닫히지 않게: Dialog는 isDismissible={false}, ConfirmDialog는 isPending',
+    '· 화면을 덮지 않고 버튼 아래에 뜨는 패널(필터, 더 보기 메뉴): Popover(trigger, label)',
     'window.confirm도 쓰지 않습니다. 모양을 바꿀 수 없고 화면 검증에서 스크린샷으로 남지 않습니다.',
 ].join('\n')
 
@@ -71,9 +80,21 @@ export default {
                 "JSXAttribute[name.name='role'][value.value=/^(dialog|alertdialog)$/], JSXAttribute[name.name='aria-modal']",
             message: DIALOG_MESSAGE,
         },
-        { selector: "JSXOpeningElement[name.name='button']", message: BUTTON_MESSAGE },
-        { selector: "JSXOpeningElement[name.name='input']", message: INPUT_MESSAGE },
-        { selector: "JSXOpeningElement[name.name='select']", message: SELECT_MESSAGE },
+        {
+            selector: "JSXOpeningElement[name.name='button']",
+            message: BUTTON_MESSAGE,
+            allowedInKit: true,
+        },
+        {
+            selector: "JSXOpeningElement[name.name='input']",
+            message: INPUT_MESSAGE,
+            allowedInKit: true,
+        },
+        {
+            selector: "JSXOpeningElement[name.name='select']",
+            message: SELECT_MESSAGE,
+            allowedInKit: true,
+        },
         { selector: "JSXOpeningElement[name.name='dialog']", message: DIALOG_MESSAGE },
         { selector: STATIC_STYLE, message: STATIC_STYLE_MESSAGE },
         {

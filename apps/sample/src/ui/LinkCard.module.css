@@ -1,0 +1,25 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gh-space-xs);
+    padding: var(--gh-space-lg);
+    border: 1px solid var(--gh-color-border);
+    border-radius: var(--gh-radius-md);
+    background: var(--gh-color-surface);
+    color: var(--gh-color-text);
+    text-decoration: none;
+    transition: border-color var(--gh-duration-fast);
+}
+
+.card:hover {
+    border-color: var(--gh-color-primary);
+}
+
+.title {
+    font-weight: var(--gh-font-weight-bold);
+}
+
+.body {
+    color: var(--gh-color-text-muted);
+    font-size: var(--gh-font-size-sm);
+}

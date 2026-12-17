@@ -91,12 +91,12 @@ function listFiles(dir) {
 /**
  * 화면 코드(.tsx)가 있는데 시나리오(*.verify.ts)가 하나도 없는 기능 폴더를 찾습니다.
  * 기능 폴더는 src 바로 아래의 폴더입니다. src에 바로 놓인 파일(App.tsx, main.tsx)은 보지 않습니다.
- * shared는 기능이 아니라 여러 기능이 같이 쓰는 코드라서 보지 않습니다. 그 코드는 쓰는 화면의 시나리오가 다룹니다.
+ * shared와 ui(부품 구역)는 기능이 아니라 여러 기능이 같이 쓰는 코드라서 보지 않습니다. 그 코드는 쓰는 화면의 시나리오가 다룹니다.
  */
 function findFoldersWithoutScenario(srcDir) {
     return fs
         .readdirSync(srcDir, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory() && entry.name !== 'shared')
+        .filter((entry) => entry.isDirectory() && !['shared', 'ui'].includes(entry.name))
         .map((entry) => path.join(srcDir, entry.name))
         .filter((folder) => {
             const names = listFiles(folder)
@@ -222,6 +222,15 @@ async function runVariant({ browser, baseUrl, scenario, folder, variantName }) {
         consoleErrors.push(String(error))
     })
 
+    // 시나리오가 hover로 마우스를 올려 둔 대상. 다른 동작을 하면 지웁니다.
+    let hovered = null
+    const forgetHover =
+        (action) =>
+        (...args) => {
+            hovered = null
+            return action(...args)
+        }
+
     async function shot(name, options = {}) {
         const index = String(shots.length + 1).padStart(2, '0')
         const file = path.join(folder, `${index}--${variantName}.png`)
@@ -230,7 +239,16 @@ async function runVariant({ browser, baseUrl, scenario, folder, variantName }) {
         if (options.of === undefined) {
             await page.screenshot({ ...settings, fullPage: options.area !== 'viewport' })
         } else {
-            await locate(page, options.of).screenshot(settings)
+            const element = locate(page, options.of)
+            // 요소를 찍으려고 화면이 밀리면, 멈춰 있던 마우스 아래로 다른 요소가 들어와 호버 모양이 찍힙니다.
+            // 먼저 화면을 옮겨 보고, 밀렸으면 마우스를 치웁니다. 시나리오가 일부러 올려 둔 것이면 다시 올립니다.
+            const before = await page.evaluate('window.scrollY')
+            await element.scrollIntoViewIfNeeded()
+            if ((await page.evaluate('window.scrollY')) !== before) {
+                if (hovered === null) await page.mouse.move(0, 0)
+                else await locate(page, hovered).hover()
+            }
+            await element.screenshot(settings)
         }
         const overflowPx = await page.evaluate(
             'document.documentElement.scrollWidth - document.documentElement.clientWidth',
@@ -305,17 +323,28 @@ async function runVariant({ browser, baseUrl, scenario, folder, variantName }) {
 
     const api = {
         shot,
-        reload: () => page.reload({ waitUntil: 'load' }),
+        reload: forgetHover(() => page.reload({ waitUntil: 'load' })),
         hold: (pattern) => intercept(pattern, 'hold'),
         fail: (pattern, status = 500) =>
             intercept(pattern, 'reply', { status, body: { code: 'VERIFY_FAILURE' } }),
         respond: (pattern, reply) => intercept(pattern, 'reply', reply),
-        click: (target) => locate(page, target).click(),
-        fill: (target, value) => locate(page, target).fill(value),
+        click: forgetHover((target) => locate(page, target).click()),
+        fill: forgetHover((target, value) => locate(page, target).fill(value)),
+        attach: (target, files) =>
+            locate(page, target).setInputFiles(
+                files.map((file) => ({
+                    name: file.name,
+                    mimeType: file.mimeType ?? 'text/plain',
+                    buffer: Buffer.from(file.text ?? '', 'utf8'),
+                })),
+            ),
         select: (target, optionLabel) =>
             locate(page, target).selectOption({ label: optionLabel }).then(() => undefined),
         press: (key) => page.keyboard.press(key),
-        hover: (target) => locate(page, target).hover(),
+        hover: (target) => {
+            hovered = target
+            return locate(page, target).hover()
+        },
         see: (target) => locate(page, target).waitFor({ state: 'visible' }),
         gone: (target) => locate(page, target).waitFor({ state: 'hidden' }),
     }

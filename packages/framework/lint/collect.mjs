@@ -45,6 +45,11 @@ export function mergeFragment(merged, owners, name, fragment) {
                     `[${name}] ${key} 항목에 message가 없습니다. 금지 규칙은 대신 무엇을 쓸지 알려 줘야 합니다: ${JSON.stringify(entry)}`,
                 )
             }
+            if ('allowedInKit' in entry && typeof entry.allowedInKit !== 'boolean') {
+                throw new Error(
+                    `[${name}] ${key} 항목의 allowedInKit은 true나 false여야 합니다: ${JSON.stringify(entry)}`,
+                )
+            }
             merged[key].push(entry)
         }
     }
@@ -99,7 +104,26 @@ export async function collectModuleLint(modulesDir, initial = {}) {
     return merged
 }
 
-export function toRules(merged) {
+/**
+ * 모은 금지 목록을 ESLint 규칙 설정으로 바꿉니다.
+ * zone이 'kit'이면 allowedInKit: true인 항목을 뺍니다. 프로젝트의 부품 구역(src/ui)은 그 원본으로 부품을 만드는 자리입니다.
+ */
+export function toRules(collected, { zone = 'product' } = {}) {
+    const merged = {
+        ...collected,
+        ...Object.fromEntries(
+            LIST_KEYS.map((key) => [
+                key,
+                collected[key]
+                    .filter((entry) => zone !== 'kit' || entry.allowedInKit !== true)
+                    .map((entry) =>
+                        Object.fromEntries(
+                            Object.entries(entry).filter(([name]) => name !== 'allowedInKit'),
+                        ),
+                    ),
+            ]),
+        ),
+    }
     const rules = { ...merged.rules }
 
     if (

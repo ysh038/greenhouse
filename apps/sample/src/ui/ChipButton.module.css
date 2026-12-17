@@ -1,0 +1,17 @@
+.chip {
+    min-height: var(--gh-control-height-sm);
+    padding: 0 var(--gh-space-md);
+    border: 1px solid var(--gh-color-border);
+    border-radius: 999px;
+    background: var(--gh-color-surface);
+    color: var(--gh-color-text);
+    font: inherit;
+    font-size: var(--gh-font-size-sm);
+    cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+    border-color: var(--gh-color-primary);
+    background: var(--gh-color-primary);
+    color: var(--gh-color-on-primary);
+}

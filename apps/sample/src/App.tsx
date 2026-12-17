@@ -10,10 +10,17 @@ import { MenuDemo } from './demo/MenuDemo'
 import { SearchDemo } from './demo/SearchDemo'
 import { InvitePanel } from './invites/InvitePanel'
 import { NoticeBoard } from './notices/NoticeBoard'
+import { PartsScreen } from './parts/PartsScreen'
 import { PlantDetail } from './plants/PlantDetail'
 import { plantDetailRoute, plantListRoute } from './plants/plantData'
 import { PlantList } from './plants/PlantList'
-import { accountRoute, adminRoute, homeRoute, loginRoute } from './routes'
+import {
+    accountRoute,
+    adminRoute,
+    homeRoute,
+    loginRoute,
+    partsRoute,
+} from './routes'
 import { TodoDemo } from './todos/TodoDemo'
 import { TaskSection } from './tasks/TaskSection'
 import { UsersSection } from './users/UsersSection'
@@ -53,6 +60,7 @@ export function App() {
                         { route: plantListRoute, screen: <PlantList /> },
                         { route: plantDetailRoute, screen: <PlantDetail /> },
                         { route: loginRoute, screen: <LoginScreen /> },
+                        { route: partsRoute, screen: <PartsScreen /> },
                         {
                             route: accountRoute,
                             screen: (

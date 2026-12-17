@@ -18,7 +18,22 @@ export type TextFieldProps = Omit<
     value: string
     /** 이벤트가 아니라 바뀐 문자열을 받습니다. */
     onChange: (value: string) => void
-    type?: 'text' | 'search' | 'email' | 'password' | 'tel' | 'url'
+    /**
+     * 날짜와 숫자도 value는 문자열입니다. 'date'는 "2026-03-01", 'time'은 "09:30", 'number'는 "12"처럼 옵니다.
+     * 비어 있으면 ''입니다. 범위는 min, max, step으로 줍니다.
+     */
+    type?:
+        | 'text'
+        | 'search'
+        | 'email'
+        | 'password'
+        | 'tel'
+        | 'url'
+        | 'number'
+        | 'date'
+        | 'time'
+        | 'datetime-local'
+        | 'month'
     /** 값이 있으면 입력란을 오류 상태로 표시하고 아래에 이 문장을 보여 줍니다. */
     errorMessage?: string
     /** 라벨을 화면에서 숨깁니다. 스크린 리더는 계속 읽습니다. */

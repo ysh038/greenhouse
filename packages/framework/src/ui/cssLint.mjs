@@ -4,7 +4,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const FROM = '@agent-greenhouse/framework/ui'
-const TOKENS_FILE = 'packages/framework/src/ui/tokens.css'
 
 const tokensCss = fs.readFileSync(
     path.join(import.meta.dirname, 'tokens.css'),
@@ -32,14 +31,14 @@ const SELECTOR_MESSAGE = (selector) =>
         `"${selector}": 제품 CSS에서 요소 선택자(button, li 등)와 *를 쓸 수 없습니다. 프레임워크 컴포넌트의 모양을 바깥에서 덮어쓰게 됩니다.`,
         '· 직접 그린 요소: className을 붙이고 .클래스 이름으로만 고르기',
         `· 컴포넌트의 모양: variant, size, tone, gap 같은 속성으로 고르기 (${FROM})`,
-        '· 속성으로 안 되는 모양: packages/framework/src/ui의 컴포넌트에 속성을 추가하기',
+        '· 속성으로 안 되는 모양: src/ui(프로젝트의 부품 구역)에 그 모양의 부품을 만들기',
     ].join('\n')
 
 const HEX_MESSAGE = (hex) =>
     [
         `"${hex}": 색을 직접 쓸 수 없습니다. 다크 모드에서 깨집니다. 토큰 변수를 쓰세요.`,
         `· var(--gh-color-이름). 이름: ${colorNames.join(', ')}`,
-        `· 값은 ${TOKENS_FILE}에 있습니다. 맞는 색이 없으면 거기에 밝은 모드와 다크 모드 값을 같이 추가하세요.`,
+        '· 맞는 색이 없으면 src/ui/theme.css에 변수로 정의하고 그 변수를 쓰세요. 밝은 모드와 다크 모드 값을 같이 정의합니다. 색을 직접 쓸 수 있는 파일은 그것 하나입니다.',
     ].join('\n')
 
 // 모서리 속성에는 모서리 토큰을, 그 밖의 속성에는 간격 토큰을 먼저 권합니다.

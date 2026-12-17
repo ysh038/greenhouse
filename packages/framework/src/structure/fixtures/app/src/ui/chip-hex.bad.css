@@ -1,0 +1,4 @@
+/* expect: color-no-hex */
+.chip {
+    background: #2456d6;
+}

@@ -30,6 +30,8 @@ export {
 export {
     ExternalLink,
     Link,
+    useLinkProps,
     type ExternalLinkProps,
+    type LinkElementProps,
     type LinkProps,
 } from './Link'

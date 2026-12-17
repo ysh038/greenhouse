@@ -52,6 +52,7 @@ export default {
 지켜야 할 것은 수집기(`lint/collect.mjs`)가 검사하고, 어기면 린트가 시작되지 않습니다.
 
 - `restricted*` 항목에는 `message`가 반드시 있어야 합니다. 대신 무엇을 쓸지 적습니다.
+- `restricted*` 항목에 `allowedInKit: true`를 주면 프로젝트의 부품 구역(`src/ui`)에서는 그 금지가 빠집니다. 부품을 만드는 데 꼭 필요한 원본(생 `<button>` 등)에만 줍니다. 까다로운 처리를 감춘 것(`useEffect`, `fetch`)에는 주지 않습니다.
 - `no-restricted-*` 규칙은 `rules`에 직접 쓸 수 없습니다. `restricted*` 목록에 넣어야 다른 모듈의 항목과 합쳐집니다.
 - 두 모듈이 같은 규칙을 `rules`에 넣을 수 없습니다.
 - 두 모듈이 같은 이름의 플러그인을 등록할 수 없습니다.
